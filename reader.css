@@ -24,6 +24,7 @@ html.sqa-reading article.newsletter-post .pc-justifyContent-center > .pc-flexDir
 /* In-article asks: the email "Subscribe" boxes writers drop between paragraphs,
    and tip-jar images ("Buy me a coffee" and similar) linking to donation sites. */
 html.sqa-reading .reader2-post-content .body.markup > .subscribe-widget,
+html.sqa-reading .reader2-post-content .body.markup > .subscription-widget-wrap,
 html.sqa-reading .reader2-post-content .body.markup > .captioned-image-container:has(
   a[href*="buymeacoffee.com"], a[href*="ko-fi.com"], a[href*="paypal.me"], a[href*="paypal.com/donate"]
 ) {

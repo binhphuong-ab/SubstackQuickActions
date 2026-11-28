@@ -17,13 +17,21 @@
   // Substack's own text column is 600px (images 700px); keep that as default.
   const DEFAULT_W = 600;
   const MIN_W = 480;
-  const MAX_W = 1100;
+  // No fixed maximum: the slider reaches the width of the article's own box
+  // (blocks are centred inside it, so that's as wide as text can get).
+  const ABS_MAX = 4000;
+  const FALLBACK_MAX = 1100;
+  const maxW = () => {
+    const box = document.querySelector('[class*="modalViewer-"] .reader2-post-content .body.markup');
+    const w = box ? box.clientWidth : 0;
+    return w ? Math.max(MIN_W, Math.floor(w / STEP) * STEP) : FALLBACK_MAX;
+  };
   const STEP = 20;
 
   const isReading = () =>
     /\/p-\d+(\/|$)|\/post\/\d+(\/|$)/.test(location.pathname) ||
     !!document.querySelector('[class*="modalViewer-"][class*="active-"] .reader2-post-content');
-  const clamp = (w) => Math.min(MAX_W, Math.max(MIN_W, Math.round(w / STEP) * STEP));
+  const clamp = (w) => Math.min(ABS_MAX, Math.max(MIN_W, Math.round(w / STEP) * STEP));
   const root = document.documentElement;
 
   let width = DEFAULT_W;
@@ -46,13 +54,22 @@
   function applyWidth(w, { save = false } = {}) {
     width = clamp(w);
     root.style.setProperty("--sqa-read-w", `${width}px`);
-    if (ui) {
-      ui.range.value = String(width);
-      ui.value.textContent = `${width}px`;
-    }
+    if (ui) syncUI();
     if (save && alive()) {
       chrome.storage.local.set({ [STORE_KEY]: { width } }).catch(() => { /* orphaned */ });
     }
+  }
+
+  // Show the width you actually get: a saved width wider than the article
+  // box is capped by it, so show the cap.
+  function syncUI() {
+    const max = maxW();
+    const shown = Math.min(width, max);
+    // Only touch the DOM on a real change: update() calls this from the
+    // page's MutationObserver, and rewriting the label would retrigger it.
+    if (ui.range.max !== String(max)) ui.range.max = String(max);
+    if (ui.range.value !== String(shown)) ui.range.value = String(shown);
+    if (ui.value.textContent !== `${shown}px`) ui.value.textContent = `${shown}px`;
   }
 
   // ---------- control ----------
@@ -71,7 +88,7 @@
     range.type = "range";
     range.className = "sqa-r-range";
     range.min = String(MIN_W);
-    range.max = String(MAX_W);
+    range.max = String(FALLBACK_MAX);
     range.step = String(STEP);
     range.setAttribute("aria-label", "Article text width");
     // Live preview while dragging, save once on release.
@@ -154,7 +171,12 @@
     // The slider lives in the top bar, just right of the Close button.
     if (bars.topRow && ui.wrap.parentElement !== bars.topRow) bars.topRow.appendChild(ui.wrap);
     syncBars();
+    syncUI();
   }
+
+  const onResize = () => { if (ui) syncUI(); };
+  addEventListener("resize", onResize);
+  cleanups.push(() => removeEventListener("resize", onResize));
 
   let queued = false;
   const observer = new MutationObserver(() => {
