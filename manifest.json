@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Substack Quick Actions",
-  "version": "1.4.4",
-  "description": "A writing-first Substack: quick note actions, a Saved sidebar, a writer column with daily/weekly nudges, a distraction-free reader with adjustable text width, and fewer distractions.",
+  "version": "1.7.0",
+  "description": "A writing-first Substack: quick note actions, a Saved sidebar, a writer column with daily/weekly nudges, a distraction-free reader with adjustable text width, dim and dark themes for publication sites, and fewer distractions.",
   "permissions": ["storage"],
   "content_scripts": [
     {
@@ -10,6 +10,13 @@
       "js": ["content.js", "writer.js", "reader.js"],
       "css": ["content.css", "writer.css", "reader.css"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://*/*"],
+      "exclude_matches": ["https://substack.com/*", "https://www.substack.com/*"],
+      "js": ["splash.js", "theme.js"],
+      "css": ["theme.css"],
+      "run_at": "document_start"
     }
   ]
 }

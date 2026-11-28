@@ -1,0 +1,274 @@
+/* ---------- Publication sites (name.substack.com or own domain): Dim / Dark themes ----------
+
+   Each publication paints its pages from a small set of theme variables set on
+   :root (--web_bg_color, --print_on_web_bg_color, --background_contrast_1…5,
+   and their --color_theme_* twins). Substack's components, the pubTheme
+   wrapper included, read everything from these, so redefining them recolours
+   the whole site consistently. html.x beats :root, so no !important needed.
+
+   This stylesheet is loaded on every https page (publications on their own
+   domain can't be listed in advance), so every rule is gated on html.sqa-pub,
+   which theme.js adds only on Substack sites: straight away on
+   *.substack.com (before the first paint, so no white flash), and on a custom
+   domain as soon as the page shows it's served by Substack. theme.js then adds
+   .sqa-theme-dark or .sqa-theme-off from the saved choice; Dim is the default. */
+
+html.sqa-pub:not(.sqa-theme-off) {
+  /* Dim: deep forest green, warm ivory text (about 14:1 contrast), sage
+     greys for secondary text and a pale gold accent. */
+  --sqa-bg: #13291f;
+  --sqa-bg-1: #1a3227;
+  --sqa-bg-2: #223d30;
+  --sqa-bg-3: #304f41;
+  --sqa-bg-4: #547464;
+  --sqa-bg-5: #9cb0a4;
+  --sqa-fg: #f1ece2;
+  --sqa-fg-2: #b9c6bd;
+  --sqa-fg-3: #849689;
+  --sqa-line: #274335;
+  --sqa-link: #e8c27f;
+  --sqa-img: 0.95;
+}
+html.sqa-pub.sqa-theme-dark {
+  /* Dark: near-black with a hint of warmth, softer than pure white text. */
+  --sqa-bg: #151514;
+  --sqa-bg-1: #1d1d1b;
+  --sqa-bg-2: #272725;
+  --sqa-bg-3: #383836;
+  --sqa-bg-4: #5d5c58;
+  --sqa-bg-5: #96938d;
+  --sqa-fg: #dcd8d0;
+  --sqa-fg-2: #96928a;
+  --sqa-fg-3: #6a6761;
+  --sqa-line: #2b2b29;
+  --sqa-link: #e3a676;
+  --sqa-img: 0.88;
+}
+
+html.sqa-pub:not(.sqa-theme-off) {
+  color-scheme: dark;
+  --theme_bg_is_dark: 1;
+
+  --web_bg_color: var(--sqa-bg);
+  --color_theme_bg_web: var(--sqa-bg);
+  --cover_bg_color: var(--sqa-bg);
+  --cover_bg_color_secondary: var(--sqa-bg-1);
+  --color_theme_bg_elevated: var(--sqa-bg-1);
+  --color_theme_bg_elevated_secondary: var(--sqa-bg-2);
+  --color_theme_bg_elevated_tertiary: var(--sqa-bg-3);
+  --background_contrast_1: var(--sqa-bg-1);
+  --background_contrast_2: var(--sqa-bg-2);
+  --background_contrast_3: var(--sqa-bg-3);
+  --background_contrast_4: var(--sqa-bg-4);
+  --background_contrast_5: var(--sqa-bg-5);
+  --color_theme_bg_contrast_1: var(--sqa-bg-1);
+  --color_theme_bg_contrast_2: var(--sqa-bg-2);
+  --color_theme_bg_contrast_3: var(--sqa-bg-3);
+  --color_theme_bg_contrast_4: var(--sqa-bg-4);
+  --color_theme_bg_contrast_5: var(--sqa-bg-5);
+  --color_theme_detail: var(--sqa-line);
+  --print_on_web_bg_color: var(--sqa-fg);
+  --print_secondary_on_web_bg_color: var(--sqa-fg-2);
+  --cover_print_primary: var(--sqa-fg);
+  --cover_print_secondary: var(--sqa-fg-2);
+  --cover_print_tertiary: var(--sqa-fg-3);
+
+  /* Base design-system colours, for menus and dialogs rendered outside the
+     publication's theme wrapper. */
+  --color-bg-primary: var(--sqa-bg);
+  --color-bg-secondary: var(--sqa-bg-1);
+  --color-bg-tertiary: var(--sqa-bg-2);
+  --color-bg-elevated-primary: var(--sqa-bg-1);
+  --color-bg-elevated-secondary: var(--sqa-bg-2);
+  --color-fg-primary: var(--sqa-fg);
+  --color-fg-secondary: var(--sqa-fg-2);
+  --color-fg-tertiary: var(--sqa-fg-3);
+  --color-utility-detail: var(--sqa-line);
+
+  background: var(--sqa-bg);
+}
+
+/* ---------- In-article asks (whatever the theme) ----------
+   The subscribe block writers drop between paragraphs (often a pitch plus an
+   email box), tip-jar images linking to donation sites, and the brand-coloured
+   "Ready for more?" sign-up band after the article. */
+html.sqa-pub .single-post-container [class*="pubInvertedTheme-"]:has(input[type="email"]),
+html.sqa-pub .single-post .body.markup > .subscription-widget-wrap,
+html.sqa-pub .single-post .body.markup > .subscribe-widget,
+html.sqa-pub .single-post .body.markup > .captioned-image-container:has(
+  a[href*="buymeacoffee.com"], a[href*="ko-fi.com"], a[href*="paypal.me"], a[href*="paypal.com/donate"]
+) {
+  display: none !important;
+}
+
+/* ---------- Typography: calmer, more bookish ---------- */
+
+html.sqa-pub:not(.sqa-theme-off) body {
+  -webkit-font-smoothing: antialiased; /* light-on-dark text looks bolder without it */
+  text-rendering: optimizeLegibility;
+}
+html.sqa-pub:not(.sqa-theme-off) ::selection {
+  background: color-mix(in srgb, var(--sqa-link) 30%, transparent);
+}
+
+/* ---------- Text column width (slider in the switcher) ----------
+   Header, body, like bar and comments all sit in .container (728px by
+   default). Only overridden once you've picked a width. */
+html.sqa-pub.sqa-pub-w .single-post-container .container {
+  width: min(var(--sqa-read-w, 728px), calc(100vw - 48px)) !important;
+  max-width: none !important;
+}
+
+html.sqa-pub:not(.sqa-theme-off) .post-title {
+  letter-spacing: -0.012em;
+  line-height: 1.18 !important;
+  text-wrap: balance;
+}
+html.sqa-pub:not(.sqa-theme-off) .subtitle {
+  color: var(--sqa-fg-2) !important;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.45 !important;
+  text-wrap: pretty;
+}
+
+html.sqa-pub:not(.sqa-theme-off) .body.markup {
+  color: var(--sqa-fg);
+}
+html.sqa-pub:not(.sqa-theme-off) .body.markup p,
+html.sqa-pub:not(.sqa-theme-off) .body.markup li {
+  line-height: 1.75 !important;
+  text-align: start !important; /* some publications justify: uneven gaps on the web */
+  text-wrap: pretty;
+}
+html.sqa-pub:not(.sqa-theme-off) .body.markup h1,
+html.sqa-pub:not(.sqa-theme-off) .body.markup h2,
+html.sqa-pub:not(.sqa-theme-off) .body.markup h3,
+html.sqa-pub:not(.sqa-theme-off) .body.markup h4 {
+  color: var(--sqa-fg);
+  letter-spacing: -0.008em;
+  text-wrap: balance;
+}
+
+/* Links: text colour with a soft amber underline instead of a solid colour. */
+html.sqa-pub:not(.sqa-theme-off) .body.markup a:not(.image-link):not(.button) {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--sqa-link) 55%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+html.sqa-pub:not(.sqa-theme-off) .body.markup a:not(.image-link):not(.button):hover {
+  color: var(--sqa-link);
+  text-decoration-color: var(--sqa-link);
+}
+
+html.sqa-pub:not(.sqa-theme-off) .body.markup blockquote {
+  border-left: 2px solid color-mix(in srgb, var(--sqa-link) 70%, transparent) !important;
+  padding-left: 1.1em !important;
+  color: var(--sqa-fg-2);
+  font-style: italic;
+}
+html.sqa-pub:not(.sqa-theme-off) .body.markup .pullquote {
+  border-color: var(--sqa-line) !important;
+  color: var(--sqa-fg);
+}
+html.sqa-pub:not(.sqa-theme-off) .body.markup hr {
+  border: 0 !important;
+  height: 1px;
+  background: var(--sqa-line) !important;
+  margin: 2.5em auto !important;
+  width: 40%;
+}
+html.sqa-pub:not(.sqa-theme-off) .body.markup pre,
+html.sqa-pub:not(.sqa-theme-off) .body.markup code {
+  background: var(--sqa-bg-1) !important;
+  color: var(--sqa-fg) !important;
+  border-color: var(--sqa-line) !important;
+}
+html.sqa-pub:not(.sqa-theme-off) .body.markup figcaption,
+html.sqa-pub:not(.sqa-theme-off) .body.markup .image-caption {
+  color: var(--sqa-fg-3) !important;
+  font-style: italic;
+}
+
+/* Bright images glare on a dark page: dim them slightly, full brightness on hover. */
+html.sqa-pub:not(.sqa-theme-off) .body.markup img {
+  border-radius: 6px;
+  filter: brightness(var(--sqa-img));
+  transition: filter 0.2s;
+}
+html.sqa-pub:not(.sqa-theme-off) .body.markup img:hover { filter: none; }
+
+/* Inputs (subscribe boxes, comment field) keep a dark field. */
+html.sqa-pub:not(.sqa-theme-off) input,
+html.sqa-pub:not(.sqa-theme-off) textarea {
+  background-color: var(--sqa-bg-1) !important;
+  color: var(--sqa-fg) !important;
+  border-color: var(--sqa-line) !important;
+}
+html.sqa-pub:not(.sqa-theme-off) input::placeholder,
+html.sqa-pub:not(.sqa-theme-off) textarea::placeholder {
+  color: var(--sqa-fg-3) !important;
+}
+
+/* The "Ready for more?" band and similar blocks use the publication's
+   inverted theme: a full-width slab of its brand colour. Quiet it down to a
+   raised panel; the Subscribe button keeps the brand colour. */
+html.sqa-pub:not(.sqa-theme-off) [class*="pubInvertedTheme-"] {
+  --color-bg-primary: var(--sqa-bg-1);
+  --color-fg-primary: var(--sqa-fg);
+  --color-fg-secondary: var(--sqa-fg-2);
+  --color-utility-detail: var(--sqa-line);
+}
+html.sqa-pub:not(.sqa-theme-off) [class*="pubInvertedTheme-"] input {
+  background-color: var(--sqa-bg) !important;
+}
+
+/* ---------- Theme switcher + width slider (top bar, left) ---------- */
+
+.sqa-t-ctl {
+  position: fixed; /* fallback when the page has no top bar */
+  left: 16px;
+  top: 16px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 6px;
+  border-radius: 999px;
+  background: var(--sqa-bg-1, #fff);
+  color: var(--sqa-fg-2, #555);
+  border: 1px solid var(--sqa-line, rgba(0, 0, 0, 0.12));
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+  font: 500 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+html.sqa-theme-off .sqa-t-ctl { background: #fff; color: #555; border-color: rgba(0, 0, 0, 0.12); }
+/* In the top bar: part of the bar, not floating. */
+.sqa-t-ctl.sqa-t-in-bar { position: static; box-shadow: none; opacity: 0.7; }
+[class*="logoContainer-"]:has(> .sqa-t-ctl) { display: flex; align-items: center; gap: 12px; }
+.sqa-t-ctl:hover, .sqa-t-ctl:focus-within { opacity: 1; }
+.sqa-t-opt {
+  all: unset;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 1px solid rgba(127, 127, 127, 0.45);
+}
+.sqa-t-opt[data-theme="off"]  { background: #f7f5f0; }
+.sqa-t-opt[data-theme="dim"]  { background: #1a3227; }
+.sqa-t-opt[data-theme="dark"] { background: #111110; }
+.sqa-t-opt[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sqa-bg-1, #fff), 0 0 0 3.5px #e8c27f; }
+.sqa-t-opt:focus-visible { outline: 2px solid #e8c27f; outline-offset: 2px; }
+
+.sqa-t-width { display: flex; align-items: center; gap: 8px; padding-left: 8px; margin-left: 2px; border-left: 1px solid var(--sqa-line, rgba(0, 0, 0, 0.12)); }
+html:not(.sqa-pub-post) .sqa-t-width { display: none; } /* only on article pages */
+.sqa-t-width svg { flex: none; }
+.sqa-t-range { width: 100px; margin: 0; accent-color: #e8c27f; cursor: pointer; }
+.sqa-t-value { min-width: 40px; text-align: right; cursor: default; user-select: none; }

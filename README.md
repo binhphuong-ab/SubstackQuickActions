@@ -67,9 +67,33 @@ hidden so the reader pane gets the whole window. The reader's top bar (Close,
 Subscribe) and bottom bar (Like, Comment, Share) no longer float over the text:
 the top bar scrolls away above the title and the bottom bar appears at the end
 of the article. The email *Subscribe* boxes and tip-jar images (*Buy me a
-coffee*, Ko-fi, PayPal) that writers put between paragraphs are hidden. A slider in the top bar sets the width of the text column (480–1100px; Substack's default is
+coffee*, Ko-fi, PayPal) that writers put between paragraphs are hidden. A slider in the top bar sets the width of the text column (from 480px up to the full width of the
+article; Substack's default is
 600px). Your choice is saved and applies to every article; double-click the
 number to reset it.
+
+### Dim and dark themes for publication sites
+
+Publication sites (`name.substack.com`, or a publication's own domain such as
+`www.personalcanon.com`) follow each writer's own theme, which is usually light. The extension repaints them in **Dim** by default: deep forest
+green background, warm ivory text, left-aligned body text with roomier line
+spacing, soft amber link underlines, slightly dimmed images (full brightness on
+hover), and no brand-coloured "Ready for more?" sign-up band at the end. The
+subscribe blocks and tip-jar images writers put between paragraphs are hidden
+too.
+Three swatches at the left of the top bar switch between **Original** (light),
+**Dim** and **Dark**. On article pages, a slider next to them sets the width of
+the text column (from 480px up to the window width; double-click the number to go back to the
+publication's own width). It's the same setting as the reader's slider on
+substack.com. Both choices apply to every publication and are synced across
+tabs.
+
+### No subscribe cover
+
+Opening a publication's home page, on `name.substack.com` or on its own domain
+(e.g. `www.personalcanon.com`), can show a full-page *Subscribe* cover. The
+extension presses its *I'll subscribe later* button for you, so you go straight
+to the page.
 
 ### Fewer distractions
 
@@ -99,15 +123,26 @@ extensions (Edge, Brave, Arc).
 - **One permission:** `storage`, used to keep your posting history (for the
   streak) on your own computer, in `chrome.storage.local`.
 - **No tracking:** no analytics and no third-party scripts.
-- **Substack only:** it runs on `https://substack.com/*` and nowhere else.
+- **Where it runs:** the main features run on `https://substack.com/*`. The
+  theme and the subscribe-cover skip (`theme.js`, `theme.css`, `splash.js`)
+  are loaded on every https page, because publications with their own domain
+  can't be listed in advance. They do nothing on a page that isn't served by
+  Substack: the scripts stop as soon as the page is parsed, and every style
+  rule only applies once the page has been recognised as Substack. They never
+  read page content or send anything. Chrome therefore describes the extension
+  as able to "read and change your data on all websites".
 
 ## Limitations
 
 - It's built on Substack's page structure, which isn't a public API. If
   Substack redesigns a page, part of the extension may stop working until it's
   updated.
-- It runs on substack.com itself. It does not run on publication subdomains
-  (`name.substack.com`) or custom domains.
+- Most features run on substack.com itself. On publication subdomains
+  (`name.substack.com`) and publications' own domains, only the Dim / Dark
+  theme, the width slider and the subscribe-cover skip run. On an own domain
+  the theme starts a moment after the page begins loading (once it's
+  recognised as Substack), so a brief flash of the original colours is
+  possible.
 - The writer column needs a window at least 1280px wide. Below that, Substack's
   own navigation is left alone.
 - The labels it matches (menu items, section headings) are in English.
@@ -120,6 +155,8 @@ extensions (Edge, Brave, Arc).
 | `content.js` / `content.css` | Quick actions, Saved panel, hidden feed modules |
 | `writer.js` / `writer.css` | Writer column, nudges and streak, feed centering |
 | `reader.js` / `reader.css` | Reading mode: hidden rail, adjustable text width |
+| `theme.js` / `theme.css` | Dim / Dark themes and switcher on publication sites |
+| `splash.js` | Skips the subscribe cover on any Substack site |
 | `docs/` | Screenshots used in this README |
 
 There's no build step: edit the files, then click ↻ on the extension's card in
