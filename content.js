@@ -44,6 +44,8 @@
   // button that comes *before* the bar (the note's header), so we never grab
   // a nested reply's menu that sits after it.
   function findMoreButton(bar) {
+    const reader = readerPostMenu(bar);
+    if (reader) return reader;
     let node = bar.parentElement;
     for (let depth = 0; node && depth < 12; depth++, node = node.parentElement) {
       const candidates = [...node.querySelectorAll('button[aria-label="More options"]')].filter(
@@ -52,6 +54,30 @@
       if (candidates.length) return candidates[candidates.length - 1];
     }
     return null;
+  }
+
+  // An article open in the reader (/home/post/p-123) has its Like/Share bar
+  // floating at the bottom of the pane, outside the article. The nearest "…"
+  // before it in the DOM belongs to a comment, so saving from there saved a
+  // comment. The article's own menu is the top bar's "View more" (⋯) button:
+  // both bars are absolutely positioned children of the same pane box.
+  function readerPostMenu(bar) {
+    const pane = bar.closest('[class*="modalViewer-"]');
+    if (!pane) return null;
+    const close = pane.querySelector('button[aria-label="Close"]');
+    const topBar = close && close.closest(".pc-position-absolute");
+    const floating = bar.closest(".pc-position-absolute");
+    if (!topBar || !floating || floating === topBar || floating.parentElement !== topBar.parentElement) return null;
+    return topBar.querySelector('button[aria-label="View more"]');
+  }
+  const isReaderPostBar = (bar) => !!readerPostMenu(bar);
+
+  // A menu item's label without its keyboard-shortcut hint: the reader's menu
+  // renders "Save" followed by <kbd>S</kbd>, so textContent reads "SaveS".
+  function itemLabel(item) {
+    const copy = item.cloneNode(true);
+    for (const k of copy.querySelectorAll("kbd")) k.remove();
+    return norm(copy.textContent);
   }
 
   async function waitFor(fn, timeout = 1500, step = 30) {
@@ -85,6 +111,8 @@
   const SAVE_LABELS = ["save", "unsave", "saved", "remove from saved"];
 
   function findEmbeddedSave(bar, more) {
+    // In the reader the "scope" would be the whole pane, comments included.
+    if (isReaderPostBar(bar)) return null;
     const scope = more ? noteScope(more, bar) : bar.parentElement;
     if (!scope) return null;
     const hits = [...scope.querySelectorAll("button[aria-label]")].filter((b) =>
@@ -102,6 +130,7 @@
   //   article              → "article" (card bookmark, or the … menu, which on
   //                                      an article item saves the article)
   function saveKind(bar) {
+    if (isReaderPostBar(bar)) return "article";
     const more = findMoreButton(bar);
     if (findEmbeddedSave(bar, more)) return "article";
     const scope = more ? noteScope(more, bar) : bar.parentElement;
@@ -150,7 +179,7 @@
       const item = await waitFor(() => {
         const items = [...menu.querySelectorAll('[role="menuitem"]')];
         for (const label of action.labels) {
-          const hit = items.find((i) => norm(i.textContent) === label);
+          const hit = items.find((i) => itemLabel(i) === label);
           if (hit) return hit;
         }
         return null;
@@ -199,7 +228,11 @@
     const group = document.createElement("div");
     group.className = "sqa-group";
 
+    // The article's menu in the reader has Copy link and Save, but no Hide,
+    // Mute or Block, so only offer what can work there.
+    const reader = isReaderPostBar(bar);
     for (const action of ACTIONS) {
+      if (reader && !["copy", "save"].includes(action.key)) continue;
       const b = document.createElement("button");
       b.type = "button";
       b.className = "sqa-btn";
