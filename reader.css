@@ -1,0 +1,71 @@
+/* ---------- Reading mode (an article open in Substack's reader) ---------- */
+
+/* Hide Substack's left icon rail; the reader pane (inset 0 0 0 80px) takes its space. */
+html.sqa-reading [role="navigation"][aria-label="Main navigation"] {
+  display: none !important;
+}
+html.sqa-reading [class*="modalViewer-"] {
+  left: 0 !important;
+}
+
+/* Text column width. Substack centres each block with margin: auto at
+   max-width 600px (images 700px); only the max-width changes. */
+html.sqa-reading .reader2-post-content .body.markup > * {
+  max-width: var(--sqa-read-w, 600px) !important;
+}
+html.sqa-reading .reader2-post-content .body.markup > .captioned-image-container {
+  max-width: calc(var(--sqa-read-w, 600px) + 100px) !important;
+}
+/* Title, subtitle and byline sit in a centred 600px column above the body. */
+html.sqa-reading article.newsletter-post .pc-justifyContent-center > .pc-flexDirection-column {
+  max-width: var(--sqa-read-w, 600px) !important;
+}
+
+/* In-article asks: the email "Subscribe" boxes writers drop between paragraphs,
+   and tip-jar images ("Buy me a coffee" and similar) linking to donation sites. */
+html.sqa-reading .reader2-post-content .body.markup > .subscribe-widget,
+html.sqa-reading .reader2-post-content .body.markup > .captioned-image-container:has(
+  a[href*="buymeacoffee.com"], a[href*="ko-fi.com"], a[href*="paypal.me"], a[href*="paypal.com/donate"]
+) {
+  display: none !important;
+}
+
+/* Reader bars scroll with the article instead of floating over it.
+   reader.js sets --sqa-shift from the scroll position; Substack's own 0.5s
+   transform transition would make them lag, so it's turned off. */
+html.sqa-reading [data-sqa-bar] {
+  transform: translateY(var(--sqa-shift, 0px)) !important;
+  transition: none !important;
+}
+/* The scroll box only leaves 32px at the end; make room for the 65px bottom
+   bar so it doesn't cover the last lines once it's in place. */
+html.sqa-reading [data-sqa-scroller] {
+  padding-bottom: 88px !important;
+}
+
+/* Width slider, in the top bar just right of the Close button. Absolutely
+   positioned so the bar's own space-between layout (logo centred) is untouched. */
+html:not(.sqa-reading) .sqa-r-ctl { display: none !important; }
+.sqa-r-ctl {
+  position: absolute;
+  left: 76px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid rgba(127, 127, 127, 0.25);
+  color: inherit;
+  font: 500 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+.sqa-r-ctl:hover, .sqa-r-ctl:focus-within { opacity: 1; }
+.sqa-r-icon { display: inline-flex; }
+.sqa-r-range { width: 110px; margin: 0; accent-color: #ff6719; cursor: pointer; }
+.sqa-r-value { min-width: 44px; text-align: right; cursor: default; user-select: none; }

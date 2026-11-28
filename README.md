@@ -60,6 +60,17 @@ tab.
 
 <img src="docs/saved-sidebar.png" alt="Saved panel listing saved posts with titles, subtitles, authors, reading times and cover images" width="382">
 
+### Reading mode
+
+When you open an article, the writer column and Substack's left icon rail are
+hidden so the reader pane gets the whole window. The reader's top bar (Close,
+Subscribe) and bottom bar (Like, Comment, Share) no longer float over the text:
+the top bar scrolls away above the title and the bottom bar appears at the end
+of the article. The email *Subscribe* boxes and tip-jar images (*Buy me a
+coffee*, Ko-fi, PayPal) that writers put between paragraphs are hidden. A slider in the top bar sets the width of the text column (480–1100px; Substack's default is
+600px). Your choice is saved and applies to every article; double-click the
+number to reset it.
+
 ### Fewer distractions
 
 - The *People to follow* modules are removed from the feed.
@@ -108,6 +119,7 @@ extensions (Edge, Brave, Arc).
 | `manifest.json` | Extension manifest (MV3) |
 | `content.js` / `content.css` | Quick actions, Saved panel, hidden feed modules |
 | `writer.js` / `writer.css` | Writer column, nudges and streak, feed centering |
+| `reader.js` / `reader.css` | Reading mode: hidden rail, adjustable text width |
 | `docs/` | Screenshots used in this README |
 
 There's no build step: edit the files, then click ↻ on the extension's card in

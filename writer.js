@@ -428,9 +428,17 @@
     }
   }
 
+  // Reading an article (/home/post/p-123, /@handle/p-123, /inbox/post/123 —
+  // the inbox drops the "p-"; the open reader pane catches any other form):
+  // Substack opens it in a wide reader pane that sits over the nav area, which
+  // clips the column to a sliver. Get out of the way while reading.
+  const isReading = () =>
+    /\/p-\d+(\/|$)|\/post\/\d+(\/|$)/.test(location.pathname) ||
+    !!document.querySelector('[class*="modalViewer-"][class*="active-"] .reader2-post-content');
+
   function mount() {
     const nav = document.querySelector(NAV_SEL);
-    const enabled = !!nav && innerWidth >= MIN_WIDTH;
+    const enabled = !!nav && innerWidth >= MIN_WIDTH && !isReading();
     document.documentElement.classList.toggle("sqa-writer", enabled);
     if (!enabled) { if (navOpen) setNavOpen(false); return; }
 
